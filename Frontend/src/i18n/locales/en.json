@@ -1,0 +1,18 @@
+{
+  "translation": {
+    "app_name": "Academic Performance System",
+    "login": "Login",
+    "register": "Register",
+    "username": "Username",
+    "password": "Password",
+    "email": "Email",
+    "full_name": "Full Name",
+    "role": "Role",
+    "student": "Student",
+    "teacher": "Teacher",
+    "admin": "Admin",
+    "logout": "Logout",
+    "dashboard": "Dashboard",
+    "welcome": "Welcome to the Smart Student Performance System"
+  }
+}

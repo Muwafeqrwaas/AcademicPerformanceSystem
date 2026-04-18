@@ -1,0 +1,49 @@
+# Build
+[Bb]in/
+[Oo]bj/
+[Ll]og/
+[Ll]ogs/
+out/
+*.user
+*.userosscache
+*.suo
+*.cache
+*.vsp
+*.vspscc
+
+# Visual Studio
+.vs/
+
+# Rider / VS Code (keep shared VS Code recommendations)
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/launch.json
+!.vscode/tasks.json
+!.vscode/settings.json
+
+# .NET
+project.lock.json
+artifacts/
+
+# Node / Vite
+Frontend/node_modules/
+Frontend/dist/
+Frontend/dist-ssr/
+*.local
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# OS
+.DS_Store
+Thumbs.db
+ehthumbs.db
+
+# Secrets (override locally; do not commit real production keys)
+appsettings.*.local.json
+**/secrets.json
+
+# Local Cursor workspace copy (duplicate of project files)
+cursor code/

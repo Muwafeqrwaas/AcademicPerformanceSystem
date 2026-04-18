@@ -1,0 +1,8 @@
+{
+  "dotnet.defaultSolution": "AcademicPerformanceSystem.sln",
+  "omnisharp.enableRoslynAnalyzers": true,
+  "files.exclude": {
+    "**/bin": true,
+    "**/obj": true
+  }
+}

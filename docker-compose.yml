@@ -1,0 +1,19 @@
+# Academic Performance System — local orchestration
+# Usage (from repo root): docker compose up --build ai-service
+
+services:
+  ai-service:
+    build:
+      context: .
+      dockerfile: Backend/AI_Service/Dockerfile
+    ports:
+      - "8000:8000"
+    environment:
+      STUDENT_DATA_PATH: /app/data/student_data.csv
+      ARTIFACTS_DIR: /app/data/artifacts
+    volumes:
+      # Persist trained scaler / KMeans / FCM between restarts
+      - ai_artifacts:/app/data/artifacts
+
+volumes:
+  ai_artifacts:

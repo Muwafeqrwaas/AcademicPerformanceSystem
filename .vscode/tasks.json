@@ -3,13 +3,14 @@
   "tasks": [
     {
       "label": "build: solution",
-      "command": "dotnet",
-      "type": "process",
+      "type": "shell",
+      "command": "powershell",
       "args": [
-        "build",
-        "${workspaceFolder}/AcademicPerformanceSystem.sln",
-        "/property:GenerateFullPaths=true",
-        "/consoleloggerparameters:NoSummary;ForceNoAlign"
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-Command",
+        "$ErrorActionPreference = 'Stop'; $wf = '${workspaceFolder}'; $sln = Join-Path $wf 'AcademicPerformanceSystem.sln'; if (-not (Test-Path -LiteralPath $sln)) { $sln = Join-Path (Split-Path -LiteralPath $wf -Parent) 'AcademicPerformanceSystem.sln' }; if (-not (Test-Path -LiteralPath $sln)) { Write-Error 'Could not find AcademicPerformanceSystem.sln. Open the folder that contains the .sln (usually ...\\code), or use launch profile for cursor-code workspace.' }; dotnet build \"$sln\" /property:GenerateFullPaths=true /consoleloggerparameters:NoSummary;ForceNoAlign"
       ],
       "group": "build",
       "presentation": {
@@ -20,9 +21,15 @@
     {
       "label": "frontend: dev (Vite)",
       "type": "shell",
-      "command": "npm run dev",
+      "command": "powershell",
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-Command",
+        "$wf = '${workspaceFolder}'; $fe = Join-Path $wf 'Frontend'; if (-not (Test-Path -LiteralPath $fe)) { $fe = Join-Path (Split-Path -LiteralPath $wf -Parent) 'Frontend' }; if (-not (Test-Path -LiteralPath $fe)) { Write-Error 'Frontend folder not found.' }; Set-Location -LiteralPath $fe; npm run dev"
+      ],
       "options": {
-        "cwd": "${workspaceFolder}/Frontend",
         "env": {}
       },
       "group": "none",

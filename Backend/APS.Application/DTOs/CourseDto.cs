@@ -11,6 +11,7 @@ namespace APS.Application.DTOs
         public string? TeacherId { get; set; }
         public string? TeacherName { get; set; }
         public string Semester { get; set; } = string.Empty;
+        public int Year { get; set; }
     }
 
     public class CreateCourseDto
@@ -21,5 +22,6 @@ namespace APS.Application.DTOs
         public int DepartmentId { get; set; }
         public string? TeacherId { get; set; }
         public string Semester { get; set; } = string.Empty;
+        public int Year { get; set; }
     }
 }

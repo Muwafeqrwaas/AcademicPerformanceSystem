@@ -24,6 +24,7 @@ namespace APS.Infrastructure.Data
         public DbSet<RiskAssessment> RiskAssessments { get; set; }
         public DbSet<AuditLog> AuditLogs { get; set; }
         public DbSet<Notification> Notifications { get; set; }
+        public DbSet<StudentSocioAcademicProfile> StudentSocioAcademicProfiles { get; set; }
 
         protected override void OnModelCreating(ModelBuilder builder)
         {
@@ -71,6 +72,12 @@ namespace APS.Infrastructure.Data
                 .WithMany(s => s.Grades)
                 .HasForeignKey(g => g.StudentId)
                 .OnDelete(DeleteBehavior.Restrict);
+
+            builder.Entity<StudentSocioAcademicProfile>()
+                .HasOne(p => p.Student)
+                .WithOne(s => s.SocioAcademicProfile)
+                .HasForeignKey<StudentSocioAcademicProfile>(p => p.StudentId)
+                .OnDelete(DeleteBehavior.Cascade);
         }
     }
 }

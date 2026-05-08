@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Box,
   Drawer,
@@ -16,6 +16,9 @@ import {
   Menu,
   MenuItem,
   useTheme,
+  Badge,
+  Popover,
+  Button,
 } from '@mui/material';
 import {
   Menu as MenuIcon,
@@ -27,23 +30,44 @@ import {
   Logout,
   Language,
   Settings,
+  Grade,
+  AssignmentInd,
+  School,
+  Description,
+  Notifications as NotificationsIcon,
 } from '@mui/icons-material';
 import { useTranslation } from 'react-i18next';
-import { useNavigate, Outlet } from 'react-router-dom';
+import { useNavigate, Outlet, useLocation } from 'react-router-dom';
 import { logout, getCurrentUser } from '../../api/authService';
+import { getNotifications, markNotificationRead, NotificationItem } from '../../api/notificationService';
+import { getRole } from '../../utils/roles';
 
-const drawerWidth = 260;
+const drawerWidth = 272;
 
 const MainLayout: React.FC = () => {
   const theme = useTheme();
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
+  const location = useLocation();
   const user = getCurrentUser();
+  const role = getRole();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
+  const [notifAnchor, setNotifAnchor] = useState<null | HTMLElement>(null);
+  const [notifications, setNotifications] = useState<NotificationItem[]>([]);
 
   const isRtl = i18n.language === 'ar';
   const drawerAnchor = isRtl ? 'right' : 'left';
+
+  const staff = role === 'Admin' || role === 'Teacher';
+
+  useEffect(() => {
+    getNotifications()
+      .then(setNotifications)
+      .catch(() => setNotifications([]));
+  }, []);
+
+  const unread = notifications.filter((n) => !n.isRead).length;
 
   const handleDrawerToggle = () => setMobileOpen(!mobileOpen);
   const handleMenu = (event: React.MouseEvent<HTMLElement>) => setAnchorEl(event.currentTarget);
@@ -58,31 +82,46 @@ const MainLayout: React.FC = () => {
     i18n.changeLanguage(i18n.language === 'ar' ? 'en' : 'ar');
   };
 
-  const menuItems = [
-    { text: t('dashboard'), icon: <Dashboard />, path: '/dashboard' },
-    { text: t('student'), icon: <People />, path: '/students' },
-    { text: isRtl ? 'المواد' : 'Courses', icon: <Book />, path: '/courses' },
-    { text: isRtl ? 'التحليلات' : 'Analytics', icon: <Assessment />, path: '/analytics' },
-    { text: isRtl ? 'التوصيات الذكية' : 'AI Insights', icon: <Psychology />, path: '/ai-insights' },
+  const menuItems: { text: string; icon: React.ReactNode; path: string; show: boolean }[] = [
+    { text: t('dashboard'), icon: <Dashboard />, path: '/dashboard', show: true },
+    { text: isRtl ? 'الطلاب' : 'Students', icon: <People />, path: '/students', show: staff },
+    { text: isRtl ? 'المواد' : 'Courses', icon: <Book />, path: '/courses', show: true },
+    { text: isRtl ? 'الدرجات' : 'Grades', icon: <Grade />, path: '/grades', show: staff },
+    { text: isRtl ? 'التسجيل' : 'Enrollments', icon: <AssignmentInd />, path: '/enrollments', show: staff },
+    { text: isRtl ? 'المعلمون' : 'Teachers', icon: <School />, path: '/teachers', show: staff },
+    { text: isRtl ? 'التقارير' : 'Reports', icon: <Description />, path: '/reports', show: staff },
+    { text: isRtl ? 'التحليلات' : 'Analytics', icon: <Assessment />, path: '/analytics', show: staff },
+    {
+      text: isRtl ? 'التوصيات الذكية' : 'AI Insights',
+      icon: <Psychology />,
+      path: '/ai-insights',
+      show: staff || role === 'Student',
+    },
+    { text: isRtl ? 'الملف الشخصي' : 'Profile', icon: <Settings />, path: '/profile', show: true },
   ];
 
   const drawer = (
     <Box sx={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
       <Toolbar>
-        <Typography variant="h6" noWrap component="div" color="primary" sx={{ fontWeight: 700 }}>
+        <Typography variant="h6" noWrap component="div" color="primary" sx={{ fontWeight: 800 }}>
           {t('app_name')}
         </Typography>
       </Toolbar>
       <Divider />
       <List sx={{ flexGrow: 1, pt: 2 }}>
-        {menuItems.map((item) => (
-          <ListItem key={item.text} disablePadding>
-            <ListItemButton onClick={() => navigate(item.path)}>
-              <ListItemIcon sx={{ color: 'primary.main', minWidth: 40 }}>{item.icon}</ListItemIcon>
-              <ListItemText primary={item.text} />
-            </ListItemButton>
-          </ListItem>
-        ))}
+        {menuItems
+          .filter((x) => x.show)
+          .map((item) => (
+            <ListItem key={item.path} disablePadding>
+              <ListItemButton
+                onClick={() => navigate(item.path)}
+                selected={location.pathname === item.path || location.pathname.startsWith(item.path + '/')}
+              >
+                <ListItemIcon sx={{ color: 'primary.main', minWidth: 40 }}>{item.icon}</ListItemIcon>
+                <ListItemText primary={item.text} slotProps={{ primary: { sx: { fontWeight: 500 } } }} />
+              </ListItemButton>
+            </ListItem>
+          ))}
       </List>
       <Divider />
       <List>
@@ -109,7 +148,6 @@ const MainLayout: React.FC = () => {
         bgcolor: 'background.default',
       }}
     >
-      {/* الشريط الجانبي أولاً: في LTR يسار، في RTL يمين (اتجاه الصف) */}
       <Box
         component="nav"
         sx={{
@@ -153,7 +191,6 @@ const MainLayout: React.FC = () => {
         </Drawer>
       </Box>
 
-      {/* عمود المحتوى + AppBar — يملأ كل المساحة المتبقية */}
       <Box
         sx={{
           flex: '1 1 0%',
@@ -196,15 +233,72 @@ const MainLayout: React.FC = () => {
             >
               <MenuIcon />
             </IconButton>
+            <Typography variant="body2" color="text.secondary" sx={{ display: { xs: 'none', md: 'block' } }}>
+              {role ? `${isRtl ? 'الدور' : 'Role'}: ${role}` : ''}
+            </Typography>
             <Box sx={{ flexGrow: 1 }} />
             <IconButton onClick={toggleLanguage} color="inherit" size="small">
               <Language />
+            </IconButton>
+            <IconButton
+              color="inherit"
+              size="small"
+              sx={{ ml: 0.5 }}
+              onClick={(e) => setNotifAnchor(e.currentTarget)}
+            >
+              <Badge badgeContent={unread} color="error" max={9}>
+                <NotificationsIcon />
+              </Badge>
             </IconButton>
             <IconButton onClick={handleMenu} color="inherit" size="small" sx={{ ml: 0.5 }}>
               <Avatar sx={{ width: 32, height: 32, bgcolor: 'primary.main', fontSize: '0.875rem' }}>
                 {user?.fullName?.[0] || 'U'}
               </Avatar>
             </IconButton>
+            <Popover
+              open={Boolean(notifAnchor)}
+              anchorEl={notifAnchor}
+              onClose={() => setNotifAnchor(null)}
+              anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
+            >
+              <Box sx={{ p: 2, width: 320, maxHeight: 360, overflow: 'auto' }}>
+                <Typography variant="subtitle2" sx={{ fontWeight: 700, mb: 1 }}>
+                  {isRtl ? 'الإشعارات' : 'Notifications'}
+                </Typography>
+                {notifications.length === 0 && (
+                  <Typography variant="body2" color="text.secondary">
+                    {isRtl ? 'لا يوجد' : 'None'}
+                  </Typography>
+                )}
+                {notifications.map((n) => (
+                  <Box
+                    key={n.id}
+                    sx={{
+                      py: 1,
+                      borderBottom: 1,
+                      borderColor: 'divider',
+                      opacity: n.isRead ? 0.7 : 1,
+                    }}
+                  >
+                    <Typography variant="subtitle2">{n.title}</Typography>
+                    <Typography variant="body2" color="text.secondary">
+                      {n.message}
+                    </Typography>
+                    {!n.isRead && (
+                      <Button
+                        size="small"
+                        onClick={async () => {
+                          await markNotificationRead(n.id);
+                          setNotifications((prev) => prev.map((x) => (x.id === n.id ? { ...x, isRead: true } : x)));
+                        }}
+                      >
+                        {isRtl ? 'تعليم كمقروء' : 'Mark read'}
+                      </Button>
+                    )}
+                  </Box>
+                ))}
+              </Box>
+            </Popover>
             <Menu
               anchorEl={anchorEl}
               open={Boolean(anchorEl)}
@@ -212,11 +306,16 @@ const MainLayout: React.FC = () => {
               transformOrigin={{ horizontal: 'right', vertical: 'top' }}
               anchorOrigin={{ horizontal: 'right', vertical: 'bottom' }}
             >
-              <MenuItem onClick={handleClose}>
+              <MenuItem
+                onClick={() => {
+                  handleClose();
+                  navigate('/profile');
+                }}
+              >
                 <ListItemIcon>
                   <Settings fontSize="small" />
                 </ListItemIcon>
-                {isRtl ? 'الإعدادات' : 'Settings'}
+                {isRtl ? 'الملف الشخصي' : 'Profile'}
               </MenuItem>
               <MenuItem onClick={handleLogout}>
                 <ListItemIcon>
@@ -228,7 +327,6 @@ const MainLayout: React.FC = () => {
           </Toolbar>
         </AppBar>
 
-        {/* مساحة تحت الـ AppBar الثابت */}
         <Toolbar />
 
         <Box

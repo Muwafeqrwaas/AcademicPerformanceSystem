@@ -121,6 +121,9 @@ namespace APS.Infrastructure.Migrations
                     b.Property<string>("TeacherId")
                         .HasColumnType("nvarchar(450)");
 
+                    b.Property<int>("Year")
+                        .HasColumnType("int");
+
                     b.HasKey("Id");
 
                     b.HasIndex("DepartmentId");
@@ -438,6 +441,135 @@ namespace APS.Infrastructure.Migrations
                     b.HasIndex("UserId");
 
                     b.ToTable("Students");
+                });
+
+            modelBuilder.Entity("APS.Domain.Entities.StudentSocioAcademicProfile", b =>
+                {
+                    b.Property<string>("StudentId")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<float>("Absences")
+                        .HasColumnType("real");
+
+                    b.Property<string>("Activities")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Address")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<float>("Age")
+                        .HasColumnType("real");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<float>("Dalc")
+                        .HasColumnType("real");
+
+                    b.Property<float>("Failures")
+                        .HasColumnType("real");
+
+                    b.Property<float>("Famrel")
+                        .HasColumnType("real");
+
+                    b.Property<string>("Famsize")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Famsup")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<float>("Fedu")
+                        .HasColumnType("real");
+
+                    b.Property<string>("Fjob")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<float>("Freetime")
+                        .HasColumnType("real");
+
+                    b.Property<float>("G1")
+                        .HasColumnType("real");
+
+                    b.Property<float>("G2")
+                        .HasColumnType("real");
+
+                    b.Property<float>("Goout")
+                        .HasColumnType("real");
+
+                    b.Property<string>("Guardian")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<float>("Health")
+                        .HasColumnType("real");
+
+                    b.Property<string>("Higher")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Internet")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<float>("Medu")
+                        .HasColumnType("real");
+
+                    b.Property<string>("Mjob")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Nursery")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Paid")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Pstatus")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Romantic")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("School")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Schoolsup")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Sex")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<float>("Studytime")
+                        .HasColumnType("real");
+
+                    b.Property<float>("Traveltime")
+                        .HasColumnType("real");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<float>("Walc")
+                        .HasColumnType("real");
+
+                    b.HasKey("StudentId");
+
+                    b.ToTable("StudentSocioAcademicProfiles");
                 });
 
             modelBuilder.Entity("APS.Domain.Entities.Teacher", b =>
@@ -814,6 +946,17 @@ namespace APS.Infrastructure.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("APS.Domain.Entities.StudentSocioAcademicProfile", b =>
+                {
+                    b.HasOne("APS.Domain.Entities.Student", "Student")
+                        .WithOne("SocioAcademicProfile")
+                        .HasForeignKey("APS.Domain.Entities.StudentSocioAcademicProfile", "StudentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Student");
+                });
+
             modelBuilder.Entity("APS.Domain.Entities.Teacher", b =>
                 {
                     b.HasOne("APS.Domain.Entities.User", "User")
@@ -902,6 +1045,8 @@ namespace APS.Infrastructure.Migrations
                     b.Navigation("Enrollments");
 
                     b.Navigation("Grades");
+
+                    b.Navigation("SocioAcademicProfile");
                 });
 
             modelBuilder.Entity("APS.Domain.Entities.Teacher", b =>

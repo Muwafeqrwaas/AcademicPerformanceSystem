@@ -31,10 +31,14 @@ import {
   Badge 
 } from '@mui/icons-material';
 import { useTranslation } from 'react-i18next';
+import { useNavigate } from 'react-router-dom';
 import { getAllStudents, createStudent, updateStudent, deleteStudent } from '../../api/studentService';
+import { isAdmin, isTeacherOrAdmin } from '../../utils/roles';
+import DescriptionIcon from '@mui/icons-material/Description';
 
 const StudentsPage: React.FC = () => {
   const { t, i18n } = useTranslation();
+  const navigate = useNavigate();
   const [students, setStudents] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -133,14 +137,11 @@ const StudentsPage: React.FC = () => {
         <Typography variant="h4" sx={{ fontWeight: 700 }}>
           {i18n.language === 'ar' ? 'إدارة الطلاب' : 'Student Management'}
         </Typography>
-        <Button 
-          variant="contained" 
-          startIcon={<Add />} 
-          onClick={() => handleOpen()}
-          sx={{ px: 3 }}
-        >
-          {i18n.language === 'ar' ? 'إضافة طالب' : 'Add Student'}
-        </Button>
+        {isAdmin() && (
+          <Button variant="contained" startIcon={<Add />} onClick={() => handleOpen()} sx={{ px: 3 }}>
+            {i18n.language === 'ar' ? 'إضافة طالب' : 'Add Student'}
+          </Button>
+        )}
       </Box>
 
       {error && <Alert severity="error" sx={{ mb: 3 }}>{error}</Alert>}
@@ -193,13 +194,30 @@ const StudentsPage: React.FC = () => {
                 </TableCell>
                 <TableCell>{student.departmentName || '-'}</TableCell>
                 <TableCell>
-                  <Typography sx={{ fontWeight: 700 }} color={student.gpa < 2 ? 'error' : 'success.main'}>
-                    {student.gpa.toFixed(2)}
+                  <Typography sx={{ fontWeight: 700 }} color={Number(student.gpa) < 2 ? 'error' : 'success.main'}>
+                    {Number(student.gpa ?? 0).toFixed(2)}
                   </Typography>
                 </TableCell>
                 <TableCell align="center">
-                  <IconButton onClick={() => handleOpen(student)} color="primary"><Edit /></IconButton>
-                  <IconButton onClick={() => handleDelete(student.id)} color="error"><Delete /></IconButton>
+                  {isTeacherOrAdmin() && (
+                    <IconButton
+                      onClick={() => navigate(`/students/${student.id}/record`)}
+                      color="secondary"
+                      title={i18n.language === 'ar' ? 'السجل الأكاديمي' : 'Academic record'}
+                    >
+                      <DescriptionIcon />
+                    </IconButton>
+                  )}
+                  {isAdmin() && (
+                    <>
+                      <IconButton onClick={() => handleOpen(student)} color="primary">
+                        <Edit />
+                      </IconButton>
+                      <IconButton onClick={() => handleDelete(student.id)} color="error">
+                        <Delete />
+                      </IconButton>
+                    </>
+                  )}
                 </TableCell>
               </TableRow>
             ))}

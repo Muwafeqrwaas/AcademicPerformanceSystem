@@ -18,6 +18,9 @@ namespace APS.Domain.Entities
 
         public string Semester { get; set; } = string.Empty; // e.g., Fall 2024
 
+        /// <summary>Academic year aligned with enrollments (e.g. 2024).</summary>
+        public int Year { get; set; }
+
         public virtual ICollection<Enrollment> Enrollments { get; set; } = new List<Enrollment>();
         public virtual ICollection<Exam> Exams { get; set; } = new List<Exam>();
     }

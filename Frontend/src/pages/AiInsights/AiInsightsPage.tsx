@@ -8,14 +8,23 @@ import {
   Alert,
   CircularProgress,
   Stack,
+  Accordion,
+  AccordionSummary,
+  AccordionDetails,
 } from '@mui/material';
+import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import { useTranslation } from 'react-i18next';
 import {
   getPredictionMetrics,
   predictGrade,
+  predictCluster,
+  predictClusterFromMySurvey,
+  getMyStudentSurvey,
   PredictionMetrics,
   StudentPerformanceFeatures,
+  StudentPredictionResult,
 } from '../../api/predictionService';
+import { isStudent } from '../../utils/roles';
 
 const defaultFeatures = (): StudentPerformanceFeatures => ({
   school: 'GP',
@@ -50,6 +59,7 @@ const defaultFeatures = (): StudentPerformanceFeatures => ({
   absences: 6,
   g1: 5,
   g2: 6,
+  g3: 6,
 });
 
 const AiInsightsPage: React.FC = () => {
@@ -60,12 +70,61 @@ const AiInsightsPage: React.FC = () => {
   const [result, setResult] = useState<number | null>(null);
   const [loading, setLoading] = useState(false);
   const [err, setErr] = useState('');
+  const [clusterResult, setClusterResult] = useState<StudentPredictionResult | null>(null);
+  const [clusterLoading, setClusterLoading] = useState(false);
+  const [clusterErr, setClusterErr] = useState('');
 
   useEffect(() => {
     getPredictionMetrics()
       .then(setMetrics)
       .catch(() => setMetrics(null));
   }, []);
+
+  useEffect(() => {
+    if (!isStudent()) return;
+    let cancelled = false;
+    (async () => {
+      try {
+        const s = await getMyStudentSurvey();
+        if (cancelled) return;
+        setFeatures((prev) => ({
+          ...s,
+          g3: prev.g3,
+        }));
+        const c = await predictClusterFromMySurvey();
+        if (!cancelled) setClusterResult(c);
+      } catch {
+        /* no survey / legacy account / clustering service down */
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const submitCluster = async () => {
+    setClusterLoading(true);
+    setClusterErr('');
+    setClusterResult(null);
+    try {
+      const r = await predictCluster({
+        g1: features.g1,
+        g2: features.g2,
+        g3: features.g3,
+        studytime: features.studytime,
+        failures: features.failures,
+        goout: features.goout,
+        dalc: features.dalc,
+        walc: features.walc,
+        absences: features.absences,
+      });
+      setClusterResult(r);
+    } catch {
+      setClusterErr(isAr ? 'فشل التجميع' : 'Clustering request failed');
+    } finally {
+      setClusterLoading(false);
+    }
+  };
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -105,9 +164,22 @@ const AiInsightsPage: React.FC = () => {
         </Alert>
       )}
 
+      {isStudent() && (
+        <Alert severity="success" sx={{ mb: 2 }}>
+          {isAr
+            ? 'إن وُجد استبيان عند التسجيل، تُحمّل حقول UCI تلقائياً؛ يمكنك تعديلها ثم التنبؤ بنفس مسار student_data.csv.'
+            : 'If you completed the registration survey, UCI fields load automatically; edit and predict using the same pipeline as student_data.csv.'}
+        </Alert>
+      )}
+
       {err && (
         <Alert severity="error" sx={{ mb: 2 }}>
           {err}
+        </Alert>
+      )}
+      {clusterErr && (
+        <Alert severity="error" sx={{ mb: 2 }}>
+          {clusterErr}
         </Alert>
       )}
 
@@ -127,6 +199,14 @@ const AiInsightsPage: React.FC = () => {
             size="small"
             value={features.g2}
             onChange={(e) => num('g2', e.target.value)}
+            sx={{ width: 120 }}
+          />
+          <TextField
+            label="G3"
+            type="number"
+            size="small"
+            value={features.g3}
+            onChange={(e) => num('g3', e.target.value)}
             sx={{ width: 120 }}
           />
           <TextField
@@ -153,6 +233,30 @@ const AiInsightsPage: React.FC = () => {
             onChange={(e) => num('failures', e.target.value)}
             sx={{ width: 140 }}
           />
+          <TextField
+            label={isAr ? 'خروج مع الأصدقاء' : 'Go out (1–5)'}
+            type="number"
+            size="small"
+            value={features.goout}
+            onChange={(e) => num('goout', e.target.value)}
+            sx={{ width: 140 }}
+          />
+          <TextField
+            label={isAr ? 'كحول أيام الأسبوع' : 'Workday alcohol (1–5)'}
+            type="number"
+            size="small"
+            value={features.dalc}
+            onChange={(e) => num('dalc', e.target.value)}
+            sx={{ width: 160 }}
+          />
+          <TextField
+            label={isAr ? 'كحول عطلة' : 'Weekend alcohol (1–5)'}
+            type="number"
+            size="small"
+            value={features.walc}
+            onChange={(e) => num('walc', e.target.value)}
+            sx={{ width: 160 }}
+          />
         </Stack>
         <Box sx={{ mt: 3 }}>
           <Button type="submit" variant="contained" disabled={loading}>
@@ -164,6 +268,104 @@ const AiInsightsPage: React.FC = () => {
             {isAr ? 'الدرجة المتوقعة (G3): ' : 'Predicted final grade (G3): '}
             <strong>{result.toFixed(2)}</strong>
           </Typography>
+        )}
+        <Typography variant="subtitle1" sx={{ mt: 4, mb: 1, fontWeight: 700 }}>
+          {isAr ? 'التجميع (Python — FCM + K-Means)' : 'Clustering (Python — FCM + K-Means)'}
+        </Typography>
+        <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+          {isAr
+            ? 'للطالب: يُشغَّل مسار التجميع تلقائياً من استبيانك المحفوظ (G3 مُقدَّر بـ ML.NET ثم التجميع في Python). يمكنك تعديل الحقول وإعادة «تحليل الشريحة» يدوياً.'
+            : 'For students: clustering runs automatically from your saved survey (G3 estimated with ML.NET, then Python pipeline). Edit fields and use Run segmentation to override.'}
+        </Typography>
+        <Button type="button" variant="outlined" onClick={submitCluster} disabled={clusterLoading}>
+          {clusterLoading ? <CircularProgress size={22} /> : isAr ? 'تحليل الشريحة' : 'Run segmentation'}
+        </Button>
+        {clusterResult && (
+          <Box sx={{ mt: 2 }}>
+            <Typography variant="body1">
+              <strong>{clusterResult.clusterLabel}</strong> — {isAr ? 'ثقة' : 'confidence'}{' '}
+              {(clusterResult.confidence * 100).toFixed(1)}% — {clusterResult.source}
+            </Typography>
+            {clusterResult.isBorderline && (
+              <Alert severity="warning" sx={{ mt: 1 }}>
+                {isAr ? 'طالب حدودي (عضوية ضبابية غير حاسمة)' : 'Borderline (ambiguous fuzzy membership)'}
+              </Alert>
+            )}
+            <Typography variant="subtitle2" sx={{ mt: 2 }}>
+              {isAr ? 'توصيات' : 'Recommendations'}
+            </Typography>
+            <ul style={{ marginTop: 4 }}>
+              {clusterResult.recommendations.map((r) => (
+                <li key={r}>{r}</li>
+              ))}
+            </ul>
+            {(clusterResult.optimalK != null ||
+              clusterResult.trainingSilhouette != null ||
+              (clusterResult.pipelineStepSummary?.length ?? 0) > 0) && (
+              <Accordion variant="outlined" sx={{ mt: 2 }}>
+                <AccordionSummary expandIcon={<ExpandMoreIcon />}>
+                  <Typography fontWeight={600}>
+                    {isAr
+                      ? 'مخرجات مسار التجميع (الخطوات 1–11)'
+                      : 'Clustering pipeline output (steps 1–11)'}
+                  </Typography>
+                </AccordionSummary>
+                <AccordionDetails>
+                  <Stack spacing={1}>
+                    {clusterResult.optimalK != null && (
+                      <Typography variant="body2">
+                        {isAr ? 'أفضل k (عدد المجموعات): ' : 'Optimal k: '}
+                        <strong>{clusterResult.optimalK}</strong>
+                        {clusterResult.trainingSampleCount != null &&
+                          ` — ${isAr ? 'عيّنات التدريب' : 'training samples'}: ${clusterResult.trainingSampleCount}`}
+                      </Typography>
+                    )}
+                    {clusterResult.trainingSilhouette != null && (
+                      <Typography variant="body2">
+                        Silhouette (train):{' '}
+                        <strong>{clusterResult.trainingSilhouette.toFixed(4)}</strong>
+                      </Typography>
+                    )}
+                    {clusterResult.trainingDaviesBouldin != null && (
+                      <Typography variant="body2">
+                        Davies–Bouldin:{' '}
+                        <strong>{clusterResult.trainingDaviesBouldin.toFixed(4)}</strong>
+                      </Typography>
+                    )}
+                    {clusterResult.engineeredFeatures &&
+                      Object.keys(clusterResult.engineeredFeatures).length > 0 && (
+                        <Typography variant="body2" component="div">
+                          {isAr ? 'ميزات مُهندسة لهذا الطلب:' : 'Engineered features (this request):'}
+                          <Box
+                            component="ul"
+                            sx={{ m: '4px 0 0 0', pl: 2, fontFamily: 'monospace', fontSize: '0.85rem' }}
+                          >
+                            {Object.entries(clusterResult.engineeredFeatures).map(([k, v]) => (
+                              <li key={k}>
+                                {k}: {typeof v === 'number' ? v.toFixed(4) : v}
+                              </li>
+                            ))}
+                          </Box>
+                        </Typography>
+                      )}
+                    {clusterResult.pipelineStepSummary && clusterResult.pipelineStepSummary.length > 0 && (
+                      <Typography variant="body2" component="div">
+                        {isAr ? 'آخر خطوات مسجّلة:' : 'Latest logged steps:'}
+                        <Box
+                          component="ol"
+                          sx={{ m: '4px 0 0 0', pl: 2, maxHeight: 220, overflow: 'auto' }}
+                        >
+                          {clusterResult.pipelineStepSummary.map((s, i) => (
+                            <li key={`${i}-${s.slice(0, 24)}`}>{s}</li>
+                          ))}
+                        </Box>
+                      </Typography>
+                    )}
+                  </Stack>
+                </AccordionDetails>
+              </Accordion>
+            )}
+          </Box>
         )}
       </Paper>
     </Box>

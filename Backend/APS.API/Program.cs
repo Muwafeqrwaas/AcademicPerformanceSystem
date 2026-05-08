@@ -1,3 +1,4 @@
+using System.IdentityModel.Tokens.Jwt;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -7,6 +8,8 @@ using System.Text;
 using APS.Domain.Entities;
 using APS.Infrastructure.Data;
 
+JwtSecurityTokenHandler.DefaultInboundClaimTypeMap.Clear();
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
@@ -15,7 +18,18 @@ builder.Services.AddEndpointsApiExplorer();
 
 // Dependency Injection
 builder.Services.AddScoped<APS.Application.Interfaces.IStudentService, APS.Infrastructure.Services.StudentService>();
+builder.Services.AddScoped<APS.Application.Interfaces.IGpaComputationService, APS.Infrastructure.Services.GpaComputationService>();
+builder.Services.AddScoped<APS.Application.Interfaces.IAuditService, APS.Infrastructure.Services.AuditService>();
 builder.Services.AddSingleton<APS.Application.Interfaces.IStudentPerformancePredictionService, APS.Infrastructure.MachineLearning.StudentPerformancePredictionService>();
+builder.Services.AddHttpClient("AiService", (sp, client) =>
+{
+    var baseUrl = sp.GetRequiredService<IConfiguration>()["AiService:BaseUrl"] ?? "http://localhost:8000/";
+    if (!baseUrl.EndsWith('/'))
+        baseUrl += "/";
+    client.BaseAddress = new Uri(baseUrl);
+    client.Timeout = TimeSpan.FromSeconds(30);
+});
+builder.Services.AddScoped<APS.Application.Interfaces.IAiPredictionService, APS.Infrastructure.Services.AiPredictionService>();
 
 // Swagger configuration with JWT support
 builder.Services.AddSwaggerGen(options =>
@@ -114,5 +128,22 @@ using (var scope = app.Services.CreateScope())
     var predictor = scope.ServiceProvider.GetRequiredService<APS.Application.Interfaces.IStudentPerformancePredictionService>();
     await predictor.EnsureModelTrainedAsync();
 }
+
+await APS.Infrastructure.Services.UciStudentCsvSeeder.TrySeedFromCsvAsync(
+    app.Services,
+    app.Environment,
+    app.Configuration,
+    app.Logger);
+
+await APS.Infrastructure.Services.UciStudentCsvSeeder.TryBackfillUciGradesAsync(
+    app.Services,
+    app.Environment,
+    app.Configuration,
+    app.Logger);
+
+await APS.Infrastructure.Services.DemoRosterSeeder.TryEnsureDemoAccountsAsync(
+    app.Services,
+    app.Configuration,
+    app.Logger);
 
 app.Run();

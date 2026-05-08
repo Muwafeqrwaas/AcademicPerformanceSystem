@@ -2,7 +2,7 @@
   "version": "0.2.0",
   "configurations": [
     {
-      "name": "APS.API (.NET)",
+      "name": "APS.API (.NET) — workspace: code",
       "type": "coreclr",
       "request": "launch",
       "preLaunchTask": "build: solution",
@@ -21,7 +21,26 @@
       }
     },
     {
-      "name": "Frontend (Vite + npm)",
+      "name": "APS.API (.NET) — workspace: cursor code (parent)",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "build: solution",
+      "program": "${workspaceFolder}/../Backend/APS.API/bin/Debug/net8.0/APS.API.dll",
+      "args": [],
+      "cwd": "${workspaceFolder}/../Backend/APS.API",
+      "stopAtEntry": false,
+      "serverReadyAction": {
+        "action": "openExternally",
+        "pattern": "\\bNow listening on:\\s+(https?://\\S+)",
+        "uriFormat": "%s/swagger"
+      },
+      "env": {
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "ASPNETCORE_URLS": "https://localhost:7058;http://localhost:5217"
+      }
+    },
+    {
+      "name": "Frontend (Vite) — workspace: code",
       "type": "node",
       "request": "launch",
       "runtimeExecutable": "npm",
@@ -29,17 +48,40 @@
       "cwd": "${workspaceFolder}/Frontend",
       "console": "integratedTerminal",
       "internalConsoleOptions": "neverOpen"
+    },
+    {
+      "name": "Frontend (Vite) — workspace: cursor code (parent)",
+      "type": "node",
+      "request": "launch",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "dev"],
+      "cwd": "${workspaceFolder}/../Frontend",
+      "console": "integratedTerminal",
+      "internalConsoleOptions": "neverOpen"
     }
   ],
   "compounds": [
     {
-      "name": "Full stack: API + Vite",
-      "configurations": ["APS.API (.NET)", "Frontend (Vite + npm)"],
+      "name": "Full stack — workspace: code",
+      "configurations": ["APS.API (.NET) — workspace: code", "Frontend (Vite) — workspace: code"],
       "stopAll": true,
       "presentation": {
         "hidden": false,
         "group": "",
         "order": 1
+      }
+    },
+    {
+      "name": "Full stack — workspace: cursor code",
+      "configurations": [
+        "APS.API (.NET) — workspace: cursor code (parent)",
+        "Frontend (Vite) — workspace: cursor code (parent)"
+      ],
+      "stopAll": true,
+      "presentation": {
+        "hidden": false,
+        "group": "",
+        "order": 2
       }
     }
   ]

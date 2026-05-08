@@ -28,6 +28,8 @@ namespace APS.Domain.Entities
 
         public virtual ICollection<Enrollment> Enrollments { get; set; } = new List<Enrollment>();
         public virtual ICollection<Grade> Grades { get; set; } = new List<Grade>();
+
+        public virtual StudentSocioAcademicProfile? SocioAcademicProfile { get; set; }
     }
 
     public class Teacher

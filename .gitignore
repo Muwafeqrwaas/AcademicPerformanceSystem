@@ -47,3 +47,9 @@ appsettings.*.local.json
 
 # Local Cursor workspace copy (duplicate of project files)
 cursor code/
+
+# Python AI service runtime artifacts
+Backend/AI_Service/data/artifacts/
+**/__pycache__/
+*.pyc
+Backend/AI_Service/.venv/

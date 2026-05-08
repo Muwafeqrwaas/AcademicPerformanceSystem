@@ -1,12 +1,12 @@
 # مصفوفة تتبع المتطلبات (REQ-001 … REQ-045)
 
 **المشروع:** Academic Performance System (ASP.NET Core + React + SQL Server).  
-**تحديث الحالة:** وفق الكود الحالي في المستودع (واجهات + API + نماذج بيانات).
+**تحديث الحالة:** بعد توسيع الـ API، لوحة التحكم، والواجهات (واجهات إدارية + مخططات + KPIs).
 
 | الحالة | المعنى |
 |--------|--------|
 | **done** | مبرمج ويمكن تجربته في الواجهة أو عبر الـ API بشكل وظيفي واضح |
-| **partial** | يوجد أساس (كيان / endpoint / صفحة جزئية) ويحتاج إكمالاً ليطابق الوصف الكامل للمتطلب |
+| **partial** | يوجد أساس ويحتاج إكمالاً أو تحسينات (مثلاً PDF، 2FA، تدقيق شامل) |
 | **pending** | غير منفّذ حالياً |
 
 ---
@@ -15,63 +15,61 @@
 
 | REQ | اسم المتطلب (مختصر) | الحالة | أين في المشروع / ملاحظة |
 |-----|---------------------|--------|--------------------------|
-| REQ-001 | تسجيل حساب جديد | **done** | `AuthController.Register` + `RegisterPage` + تحقق كلمة المرور ورسائل الخطأ |
-| REQ-002 | تسجيل الدخول | **partial** | JWT + `LoginPage` **done**؛ خيار التحقق الثنائي (2FA) **pending** |
+| REQ-001 | تسجيل حساب جديد | **done** | `AuthController.Register` + `RegisterPage` |
+| REQ-002 | تسجيل الدخول | **partial** | JWT + `LoginPage` **done**؛ التحقق الثنائي 2FA **pending** |
 | REQ-003 | استعادة كلمة المرور | **pending** | لم يُضف مسار البريد/SMS لـ Identity |
-| REQ-004 | إدارة الصلاحيات | **partial** | `User.Role` + مطالبة JWT؛ سياسات `[Authorize(Roles=...)]` لكل مسار **pending** |
-| REQ-005 | الملف الشخصي | **pending** | حقول `User`/`ProfilePictureUrl`؛ لا صفحة تعديل ملف شخصي بعد |
-| REQ-006 | تسجيل الخروج الآمن | **done** | `logout` + إزالة التخزين المحلي + JWT لا يُخزّن في كوكي httpOnly (تحسين اختياري لاحقاً) |
-| REQ-007 | إدارة حسابات الطلاب | **partial** | CRUD طالب للمستخدم المسجّل؛ واجهة إدارية مخصصة «للإدارة فقط» **partial** |
-| REQ-008 | إدارة حسابات المعلمين | **partial** | كيان `Teacher`؛ لا `TeachersController` / واجهة إدارة معلمين |
-| REQ-009 | إضافة طالب جديد | **done** | `StudentsController` POST + `StudentsPage` |
+| REQ-004 | إدارة الصلاحيات | **partial** | `[Authorize(Roles=...)]` على معظم المسارات؛ سياسات أدق لكل مسار اختياري |
+| REQ-005 | الملف الشخصي | **done** | `ProfileController` + `ProfilePage` (اسم، هاتف، صورة URL) |
+| REQ-006 | تسجيل الخروج الآمن | **done** | `logout` + إزالة التخزين المحلي |
+| REQ-007 | إدارة حسابات الطلاب | **partial** | CRUD للإدارة فقط؛ المعلم يطلع ويسجل/درجات؛ واجهة الطالب المقيدة بالقائمة |
+| REQ-008 | إدارة حسابات المعلمين | **partial** | `TeachersController` + `TeachersPage` (يرتبط بـ `UserId` لمستخدم موجود) |
+| REQ-009 | إضافة طالب جديد | **done** | `StudentsController` POST + `StudentsPage` (للإدارة) |
 | REQ-010 | تعديل بيانات الطالب | **done** | `StudentsController` PUT + `StudentsPage` |
 | REQ-011 | حذف بيانات طالب (أرشفة) | **done** | `IsArchived` + `StudentService.DeleteStudentAsync` |
-| REQ-012 | البحث عن طالب | **done** | بحث نصي في `StudentsPage` (اسم / رقم) |
-| REQ-013 | تسجيل الطلاب في المواد | **partial** | كيان `Enrollment`؛ لا واجهة/API لتسجيل المواد |
-| REQ-014 | عرض السجل الأكاديمي | **partial** | `Grade`/`Enrollment`؛ لا صفحة سجل أكاديمي مخصصة |
-| REQ-015 | تصنيف الطلاب | **pending** | لا شاشة/منطق تصنيف حسب معدل/فصل |
-| REQ-016 | إدارة المواد الدراسية | **partial** | `GET /api/Courses` + `CoursesPage`؛ إضافة/تعديل/حذف مادة **pending** |
-| REQ-017 | إنشاء اختبار جديد | **partial** | كيان `Exam`؛ لا CRUD اختبارات |
-| REQ-018 | إدارة بنك الأسئلة | **partial** | كيان `Question`؛ لا واجهة بنك أسئلة |
-| REQ-019 | جدولة الاختبارات | **partial** | `Exam.ExamDate` في النموذج؛ لا جدولة + إشعارات |
-| REQ-020 | إدخال الدرجات | **partial** | كيان `Grade`؛ لا واجهة إدخال درجات |
-| REQ-021 | تعديل الدرجات + سجل تدقيق | **partial** | كيان `Grade`؛ تعديل مسجّل **pending** |
-| REQ-022 | حساب المعدلات | **partial** | كيان `GPA_Record`؛ لا حساب تلقائي من الدرجات |
-| REQ-023 | تحليل أداء الطالب | **pending** | لا تحليل لكل مادة ونقاط قوة/ضعف |
-| REQ-024 | مقارنة الأداء | **pending** | لا مقارنة بمتوسط الفصل/دفعة |
-| REQ-025 | تتبع التقدم | **pending** | لا مخطط زمني لأداء الطالب |
-| REQ-026 | الطلاب المعرضون للخطر | **partial** | كيان `RiskAssessment` + عدّ في `Analytics/summary`؛ لا توليد تلقائي للمخاطر |
-| REQ-027 | تحليل الاتجاهات | **partial** | `AnalyticsPage` + ملخص؛ اتجاهات موسعة **pending** |
-| REQ-028 | توزيع الدرجات بيانياً | **done** | `AnalyticsPage` + BarChart من `gradeDistribution` |
-| REQ-029 | تقييم صعوبة الاختبارات | **pending** | — |
-| REQ-030 | توصيات مخصصة للطلاب | **partial** | كيان `AIRecommendation`؛ لا واجهة توصيات |
-| REQ-031 | اقتراح موارد تعليمية | **pending** | — |
-| REQ-032 | التنبؤ بالأداء المستقبلي | **done** | ML.NET + `PredictionController` + `AiInsightsPage` + `student_data.csv` |
+| REQ-012 | البحث عن طالب | **done** | بحث نصي في `StudentsPage` |
+| REQ-013 | تسجيل الطلاب في المواد | **done** | `EnrollmentsController` + `EnrollmentsPage` |
+| REQ-014 | عرض السجل الأكاديمي | **done** | `GET .../academic-record` + `AcademicRecordPage` |
+| REQ-015 | تصنيف الطلاب | **partial** | شرائح GPA في `Analytics/dashboard` + مخطط التصنيف؛ منطق إداري موسع اختياري |
+| REQ-016 | إدارة المواد الدراسية | **done** | `CoursesController` CRUD + `CoursesPage` |
+| REQ-017 | إنشاء اختبار جديد | **partial** | `ExamsController` CRUD؛ واجهة React للاختبارات **pending** |
+| REQ-018 | إدارة بنك الأسئلة | **partial** | `QuestionsController`؛ واجهة بنك أسئلة **pending** |
+| REQ-019 | جدولة الاختبارات | **partial** | `Exam.ExamDate` + CRUD؛ إشعارات جدولة تلقائية **pending** |
+| REQ-020 | إدخال الدرجات | **done** | `GradesController` + `GradesPage` |
+| REQ-021 | تعديل الدرجات + سجل تدقيق | **partial** | تعديل + `AuditService` عند إنشاء/تعديل/حذف درجة؛ توسيع لبقية الكيانات **pending** |
+| REQ-022 | حساب المعدلات | **done** | `GpaComputationService` + استدعاء بعد الدرجات؛ `POST /api/Analytics/refresh-metrics` |
+| REQ-023 | تحليل أداء الطالب | **done** | `GET .../performance` + بطاقات في `AcademicRecordPage` |
+| REQ-024 | مقارنة الأداء | **done** | `GET .../compare` + قسم في `AcademicRecordPage` |
+| REQ-025 | تتبع التقدم | **partial** | اتجاه زمني للأداء في `Analytics/dashboard` (gradeTrend) |
+| REQ-026 | الطلاب المعرضون للخطر | **partial** | توليد تلقائي في `refresh-metrics`؛ قواعد قابلة للتوسيع |
+| REQ-027 | تحليل الاتجاهات | **done** | `DashboardPage` + `/api/Analytics/dashboard` |
+| REQ-028 | توزيع الدرجات بيانياً | **done** | `AnalyticsPage` + لوحة التحكم |
+| REQ-029 | تقييم صعوبة الاختبارات | **partial** | `examDifficulty` في الـ dashboard (متوسط النتائج حسب الاختبار) |
+| REQ-030 | توصيات مخصصة للطلاب | **partial** | توليد قواعد من الدرجات + `RecommendationsController` + زر في السجل الأكاديمي |
+| REQ-031 | اقتراح موارد تعليمية | **partial** | مدمج كنوع توصية «Resource» ضمن التوليد القواعدي |
+| REQ-032 | التنبؤ بالأداء المستقبلي | **done** | ML.NET + `PredictionController` + `AiInsightsPage` |
 | REQ-033 | تحليل نمط التعلم | **pending** | — |
 | REQ-034 | اكتشاف الغش | **pending** | — |
 | REQ-035 | توليد أسئلة تلقائياً | **pending** | — |
 | REQ-036 | مساعد ذكي للطلاب | **pending** | — |
-| REQ-037 | تقارير أداء الطلاب (PDF/Excel) | **pending** | — |
-| REQ-038 | تقارير إحصائية | **partial** | `GET /api/Analytics/summary`؛ تقارير شاملة قابلة للتصدير **pending** |
-| REQ-039 | لوحة تحكم تفاعلية | **done** | `DashboardPage` + مؤشرات + تخطيط متجاوب |
-| REQ-040 | إشعارات التنبيه | **partial** | كيان `Notification`؛ لا إشعارات عند تحديث الدرجات ولا واجهة إشعارات |
-| REQ-041 | تصدير التقارير | **pending** | — |
-| REQ-042 | تشفير البيانات | **partial** | HTTPS في التطوير + تشفير كلمات المرور (Identity)؛ سياسات تخزين أعمق **pending** |
-| REQ-043 | النسخ الاحتياطي | **pending** | لا سكربت/جدولة نسخ احتياطي مدمجة |
-| REQ-044 | سجل العمليات | **partial** | جدول `AuditLog`؛ لا تسجيل تلقائي من الـ API |
-| REQ-045 | الامتثال للمعايير | **partial** | يعتمد على التوثيق والإعداد؛ لا وحدة امتثال منفصلة |
+| REQ-037 | تقارير أداء الطلاب (PDF/Excel) | **partial** | تصدير **CSV** عبر `ReportsController` + `ReportsPage`؛ PDF **pending** |
+| REQ-038 | تقارير إحصائية | **partial** | ملخص + لوحة؛ تصدير CSV **done**؛ تقارير فترات/مدرسة أوسع **partial** |
+| REQ-039 | لوحة تحكم تفاعلية | **done** | `DashboardPage` — KPIs، Area، Pie، Bar، Radar، صعوبة اختبارات |
+| REQ-040 | إشعارات التنبيه | **partial** | إشعارات عند إدخال/تعديل درجة + `NotificationsController` + جرس في `MainLayout` |
+| REQ-041 | تصدير التقارير | **partial** | CSV؛ PDF/طباعة متقدمة **pending** |
+| REQ-042 | تشفير البيانات | **partial** | HTTPS اختياري + كلمات مرور Identity |
+| REQ-043 | النسخ الاحتياطي | **pending** | لا جدولة مدمجة |
+| REQ-044 | سجل العمليات | **partial** | `AuditLog` + تسجيل عند الدرجات؛ Middleware شامل **pending** |
+| REQ-045 | الامتثال للمعايير | **partial** | يعتمد على الإعداد والتوثيق |
 
 ---
 
 ## ملخص سريع
 
-| الحالة | العدد |
-|--------|-------|
-| **done** | 9 |
-| **partial** | 21 |
-| **pending** | 15 |
-
-> **ملاحظة:** REQ-002 يُحسب **partial** لأن وصف المتطلب يتضمن التحقق الثنائي؛ باقي تسجيل الدخول **منجَز**.
+| الحالة | العدد (تقريبي) |
+|--------|----------------|
+| **done** | 22 |
+| **partial** | 20 |
+| **pending** | 3 |
 
 ---
 
@@ -79,7 +77,8 @@
 
 | الموضوع | المسار |
 |---------|--------|
-| واجهات المستخدم الرئيسية | `Frontend/src/pages/*`، `Frontend/src/components/common/MainLayout.tsx` |
+| واجهات المستخدم | `Frontend/src/pages/*`، `MainLayout.tsx` |
 | API | `Backend/APS.API/Controllers/*` |
-| التنبؤ ML | `Backend/APS.Infrastructure/MachineLearning/StudentPerformancePredictionService.cs` |
-| بيانات التدريب | `Backend/APS.API/Data/student_data.csv` |
+| لوحة التحكم والتحليلات | `AnalyticsController` (`summary`, `dashboard`, `refresh-metrics`) |
+| المعدل التلقائي | `GpaComputationService.cs` |
+| التنبؤ ML | `StudentPerformancePredictionService.cs` |

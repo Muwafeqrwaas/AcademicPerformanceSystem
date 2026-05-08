@@ -1,7 +1,18 @@
 import { http } from './http';
+import type { StudentPredictionResult } from './predictionService';
 
-export const register = async (userData: any) => {
-  const response = await http.post('/api/Auth/register', userData);
+export type RegisterApiResponse = {
+  isSuccess: boolean;
+  message?: string;
+  token?: string;
+  fullName?: string;
+  role?: string;
+  predictedG3ForClustering?: number;
+  clustering?: StudentPredictionResult;
+};
+
+export const register = async (userData: unknown): Promise<RegisterApiResponse> => {
+  const response = await http.post<RegisterApiResponse>('/api/Auth/register', userData);
   return response.data;
 };
 

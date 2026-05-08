@@ -33,6 +33,7 @@ export type StudentPerformanceFeatures = {
   absences: number;
   g1: number;
   g2: number;
+  g3: number;
 };
 
 export type PredictionMetrics = {
@@ -43,6 +44,70 @@ export type PredictionMetrics = {
 
 export const getPredictionMetrics = async (): Promise<PredictionMetrics> => {
   const { data } = await http.get<PredictionMetrics>('/api/Prediction/metrics');
+  return data;
+};
+
+/** Python FastAPI clustering response (via ASP.NET proxy). */
+export type StudentPredictionResult = {
+  clusterLabel: string;
+  clusterId: number;
+  confidence: number;
+  isBorderline: boolean;
+  kmeansClusterId: number | null;
+  fcmRawClusterId: number | null;
+  recommendations: string[];
+  engineeredFeatures?: Record<string, number>;
+  source: string;
+  optimalK?: number;
+  trainingSampleCount?: number;
+  trainingSilhouette?: number;
+  trainingDaviesBouldin?: number;
+  pipelineStepSummary?: string[];
+};
+
+export type StudentClusterFeatures = {
+  g1: number;
+  g2: number;
+  g3: number;
+  studytime: number;
+  failures: number;
+  goout: number;
+  dalc: number;
+  walc: number;
+  absences: number;
+};
+
+/** Uses saved survey + ML.NET G3 → Python 11-step clustering (requires login). */
+export const predictClusterFromMySurvey = async (): Promise<StudentPredictionResult> => {
+  const { data } = await http.post<StudentPredictionResult>('/api/Prediction/cluster-from-my-survey');
+  return data;
+};
+
+export const predictCluster = async (
+  body: StudentClusterFeatures
+): Promise<StudentPredictionResult> => {
+  const { data } = await http.post<StudentPredictionResult>('/api/Prediction/cluster', {
+    g1: body.g1,
+    g2: body.g2,
+    g3: body.g3,
+    studytime: body.studytime,
+    failures: body.failures,
+    goout: body.goout,
+    dalc: body.dalc,
+    walc: body.walc,
+    absences: body.absences,
+  });
+  return data;
+};
+
+/** Saved at registration; same shape as manual ML features. */
+export const getMyStudentSurvey = async (): Promise<StudentPerformanceFeatures> => {
+  const { data } = await http.get<StudentPerformanceFeatures>('/api/StudentSurvey/my');
+  return data;
+};
+
+export const predictGradeFromMySurvey = async (): Promise<{ predictedFinalGradeG3: number }> => {
+  const { data } = await http.post<{ predictedFinalGradeG3: number }>('/api/Prediction/grade-from-my-survey');
   return data;
 };
 
@@ -84,6 +149,7 @@ export const predictGrade = async (
       absences: body.absences,
       g1: body.g1,
       g2: body.g2,
+      g3: body.g3,
     }
   );
   return data;
